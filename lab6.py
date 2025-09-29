@@ -4,12 +4,13 @@ from pybullet_data import getDataPath
 import numpy as np
 
 dt = 1 / 240
-max_time = 100.0
+max_time = 10.0
 time_range = np.arange(0.0, max_time, dt)
 g = 10.0
 xd, zd = 0.5, 1.0
 T_traj = 2.0
 th0 = 0.5
+EPS = 0.01
 
 
 def main():
@@ -69,6 +70,18 @@ def main():
         )
         pybullet.stepSimulation()
         time.sleep(dt)
+
+    pos_final = pybullet.getLinkState(box_id, 4)[0]
+    X_final = np.array([pos_final[0], pos_final[2]])
+    error = np.linalg.norm(X_final - np.array([xd, zd]))
+    print("Final position:", X_final)
+    print("Target position:", (xd, zd))
+    print("Error:", error)
+    if error <= EPS:
+        print("Success. Hitting a given point")
+    else:
+        print("Failure. There is no hit at the specified point")
+
     pybullet.disconnect()
 
 
